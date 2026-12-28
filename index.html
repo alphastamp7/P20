@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a2540">
+<title>Carburant</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0a2540;--card:#10304f;--line:rgba(143,211,255,.18);--ink:#fff;--mute:#a3bdd6;--sky:#8fd3ff;--pink:#ff5c8a;--padl:max(16px,env(safe-area-inset-left));--padr:max(16px,env(safe-area-inset-right))}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 "Hanken Grotesk",system-ui,Roboto,"Segoe UI",sans-serif;display:flex;flex-direction:column;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--sky)}
+:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;grid-template-areas:"where upd r g" "tabs tabs tabs tabs";align-items:center;column-gap:4px;padding:calc(env(safe-area-inset-top) + 8px) var(--padr) 0 var(--padl);border-bottom:1px solid var(--line)}
+.where{grid-area:where;margin:0;font-size:13px;color:var(--mute);line-height:1.3}
+.where b{display:block;color:var(--ink);font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.upd{grid-area:upd;margin:0 6px 0 8px;text-align:right;line-height:1}
+.upd small{display:block;font-size:12px;color:var(--mute);margin-bottom:3px}
+.upd b{font-size:34px;font-weight:300;letter-spacing:-.01em}
+#refresh{grid-area:r}#gear{grid-area:g}
+.icon{width:44px;height:44px;border:0;border-radius:12px;background:none;display:grid;place-items:center;color:var(--sky)}
+.icon svg{width:24px;height:24px}
+.icon.busy svg{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.tabs{grid-area:tabs;display:flex;gap:2px;margin-top:4px;overflow-x:auto;scrollbar-width:none}
+.tabs button{flex:none;border:0;background:none;min-height:44px;padding:8px 12px 10px;font-size:17px;color:var(--mute);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button span{font-size:13px;margin-left:6px;opacity:.85}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--sky)}
+@media (min-aspect-ratio:4/3){
+  header{grid-template-columns:auto minmax(0,1fr) auto auto auto;grid-template-areas:"tabs where upd r g";padding-top:calc(env(safe-area-inset-top) + 4px)}
+  .tabs{margin:0;align-self:end}
+  .where{padding:0 12px 0 18px}
+}
+</style>
+<header>
+  <div class="tabs" id="tabs" role="tablist" aria-label="Voitures"></div>
+  <p class="where" id="where"><b>Carburant</b>Position non définie</p>
+  <p class="upd" aria-live="polite"><small id="upd-l">Actualisé à</small><b class="num" id="upd-t">--:--</b></p>
+  <button class="icon" id="refresh" type="button" aria-label="Actualiser les prix"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1"/><path d="M20.5 3.5v5h-5"/></svg></button>
+  <button class="icon" id="gear" type="button" aria-label="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></button>
+</header>
+
+<style>
+main{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+main::-webkit-scrollbar,.tabs::-webkit-scrollbar{display:none}
+.page{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;overscroll-behavior-y:contain;padding:16px var(--padr) calc(env(safe-area-inset-bottom) + 24px) var(--padl)}
+.kicker{margin:0;font-size:15px;color:var(--sky)}
+.total{margin:2px 0 0;font-weight:300;font-size:clamp(52px,17vw,76px);line-height:1;letter-spacing:-.02em}
+.total small{font-size:.34em;font-weight:400;color:var(--mute);margin-left:6px;letter-spacing:0}
+.perl{margin:8px 0 0;color:var(--mute);font-size:15px}
+.perl b{color:var(--ink);font-weight:600}
+.st{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.nm{margin:0;font-size:21px;font-weight:600;line-height:1.2}
+.meta{margin:4px 0 0;font-size:14px;color:var(--mute)}
+.go{display:inline-flex;align-items:center;min-height:40px;margin-top:10px;padding:0 18px;border-radius:20px;background:var(--sky);color:var(--bg);font-weight:600;text-decoration:none}
+.save{margin:14px 0 0;padding:10px 14px;border-radius:14px;background:var(--card);font-size:15px}
+.save b{color:var(--sky);font-weight:600}
+.up{color:var(--pink)}.down{color:var(--sky)}
+.sub{margin:26px 0 2px;font-size:14px;font-weight:600;color:var(--mute)}
+.rows{list-style:none;margin:0;padding:0}
+.rows a{display:grid;grid-template-columns:4.4em minmax(0,1fr) auto;gap:2px 12px;align-items:start;padding:11px 0;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}
+.pr{font-size:19px;line-height:1.2}
+.pr small{display:block;font-size:12px;margin-top:2px}
+.ad{font-size:15px;line-height:1.3}
+.ad small{display:block;font-size:13px;color:var(--mute)}
+.to{text-align:right;font-size:16px;line-height:1.2}
+.to small{display:block;font-size:13px;color:var(--mute);margin-top:2px}
+.msg{margin-top:16px;padding:18px;border-radius:16px;background:var(--card)}
+.msg h2{margin:0 0 6px;font-size:21px;font-weight:600;line-height:1.2}
+.msg p{margin:0 0 14px;color:var(--mute)}
+.btn{min-height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--sky);background:none;color:var(--sky);font-weight:600;margin:0 6px 6px 0}
+.btn.solid{background:var(--sky);color:var(--bg)}
+.load{color:var(--mute);margin-top:24px}
+.banner{margin:0 0 10px;font-size:14px;color:var(--pink)}
+.foot{margin:22px 0 0;font-size:13px;color:var(--mute)}
+@media (min-aspect-ratio:4/3){
+  .page{display:grid;grid-template-columns:minmax(0,9fr) minmax(0,11fr);grid-template-rows:minmax(0,1fr);gap:0 28px;overflow:hidden;padding:14px var(--padr) calc(env(safe-area-inset-bottom) + 8px) var(--padl)}
+  .hero,.more{overflow-y:auto;overscroll-behavior-y:contain;padding-bottom:12px}
+  .total{font-size:clamp(44px,16vh,80px)}
+  .st{margin-top:12px;padding-top:10px;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:center}
+  .st .nm,.st .meta{grid-column:1}
+  .st .go{grid-column:2;grid-row:1/span 2;margin:0}
+  .nm{font-size:19px}
+  .save{margin-top:0;padding:8px 12px;font-size:14px}
+  .sub{margin-top:14px}
+  .more .sub:first-child{margin-top:0}
+  .rows a{padding:8px 0}
+  .pr{font-size:17px}
+  .ad{font-size:14px}
+  .to{font-size:15px}
+  .msg{margin-top:0}
+  .load{margin-top:0}
+}
+@media (min-aspect-ratio:4/3) and (min-width:1140px){.page{padding-left:calc(50vw - 550px);padding-right:calc(50vw - 550px)}}
+</style>
+<main id="pages"></main>
+
+<style>
+.sheet{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;background:var(--bg)}
+.sheet[hidden]{display:none}
+.sheet .body{flex:1;overflow-y:auto;padding:calc(env(safe-area-inset-top) + 8px) var(--padr) 16px var(--padl)}
+.bar{display:flex;align-items:center;gap:4px}
+.sheet h2{flex:1;margin:0;font-size:30px;font-weight:300}
+fieldset{margin:0;padding:18px 0;border:0;border-top:1px solid var(--line)}
+legend{float:left;width:100%;padding:0;font-size:18px;font-weight:600}
+legend+*{clear:left}
+label{display:block;margin:12px 0 4px;font-size:14px;color:var(--mute)}
+.inp{width:100%;min-height:48px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:16px}
+.inp[aria-invalid="true"]{border-color:var(--pink)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+.check{display:flex;align-items:center;gap:12px;min-height:44px;margin:8px 0 0;font-size:16px;color:var(--ink)}
+.check input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--sky)}
+.hint{margin:4px 0 10px;font-size:14px;color:var(--mute)}
+.hint b{color:var(--ink)}
+.res{list-style:none;margin:4px 0 0;padding:0}
+.res button{width:100%;min-height:44px;padding:8px 2px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;font-size:15px}
+.err{margin:0;color:var(--pink);font-size:14px}
+.acts{flex:none;display:flex;gap:10px;padding:10px var(--padr) calc(env(safe-area-inset-bottom) + 10px) var(--padl);border-top:1px solid var(--line)}
+.acts .btn{flex:1;margin:0}
+.toast{position:fixed;left:var(--padl);right:var(--padr);bottom:calc(env(safe-area-inset-bottom) + 16px);z-index:9;margin:0;padding:12px 16px;border-radius:14px;background:#fff;color:var(--bg);font-size:15px}
+.toast[hidden]{display:none}
+.sheet:not([hidden])~.toast{bottom:calc(env(safe-area-inset-bottom) + 80px)}
+@media (min-aspect-ratio:4/3){
+  .sheet .body{columns:2 300px;column-gap:32px}
+  .sheet .bar{column-span:all;margin-bottom:4px}
+  fieldset{break-inside:avoid}
+  .acts{justify-content:flex-end}
+  .acts .btn{flex:0 0 200px}
+  .toast{left:auto;width:min(420px,calc(100vw - 32px))}
+}
+</style>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t" hidden>
+  <div class="body">
+    <div class="bar"><h2 id="sheet-t">Réglages</h2><button class="icon" id="close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <fieldset>
+      <legend>Chez toi</legend>
+      <p class="hint" id="pos-now">Position non définie</p>
+      <button class="btn solid" id="locate" type="button">Me localiser</button>
+      <label for="addr">Ou cherche ton adresse</label>
+      <input class="inp" id="addr" type="search" placeholder="ex. 1 place Kléber, Strasbourg" autocomplete="off" enterkeyhint="search">
+      <ul class="res" id="addr-res"></ul>
+      <label for="radius">Chercher les stations dans un rayon de</label>
+      <select class="inp" id="radius"><option value="5">5 km</option><option value="10">10 km</option><option value="15">15 km</option><option value="20">20 km</option><option value="30">30 km</option></select>
+      <label class="check"><input type="checkbox" id="rt"> Compter le trajet aller-retour</label>
+      <label class="check"><input type="checkbox" id="awake"> Garder l'écran allumé</label>
+    </fieldset>
+    <fieldset>
+      <legend>Voiture 1</legend>
+      <div class="two">
+        <div><label for="c0-name">Nom</label><input class="inp" id="c0-name" type="text" autocomplete="off"></div>
+        <div><label for="c0-fuel">Carburant</label><select class="inp" id="c0-fuel"></select></div>
+        <div><label for="c0-tank">Réservoir (L)</label><input class="inp" id="c0-tank" type="text" inputmode="decimal" autocomplete="off" placeholder="ex. 45"></div>
+        <div><label for="c0-conso">Conso (L/100 km)</label><input class="inp" id="c0-conso" type="text" inputmode="decimal" autocomplete="off" placeholder="ex. 7,5"></div>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Voiture 2</legend>
+      <div class="two">
+        <div><label for="c1-name">Nom</label><input class="inp" id="c1-name" type="text" autocomplete="off"></div>
+        <div><label for="c1-fuel">Carburant</label><select class="inp" id="c1-fuel"></select></div>
+        <div><label for="c1-tank">Réservoir (L)</label><input class="inp" id="c1-tank" type="text" inputmode="decimal" autocomplete="off" placeholder="ex. 55"></div>
+        <div><label for="c1-conso">Conso (L/100 km)</label><input class="inp" id="c1-conso" type="text" inputmode="decimal" autocomplete="off" placeholder="ex. 6"></div>
+      </div>
+    </fieldset>
+    <p class="err" id="sheet-err" role="alert"></p>
+  </div>
+  <div class="acts"><button class="btn" id="cancel" type="button">Annuler</button><button class="btn solid" id="save" type="button">Enregistrer</button></div>
+</div>
+<p class="toast" id="toast" role="status" hidden></p>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+
+// Carburants : [libellé, nom dans les données officielles, forme en phrase]
+const FUELS = {
+  gazole: ['Gazole', 'Gazole', 'du gazole'],
+  sp95: ['SP95', 'SP95', 'du SP95'],
+  e10: ['SP95-E10', 'E10', 'du SP95-E10'],
+  sp98: ['SP98', 'SP98', 'du SP98'],
+  e85: ['E85', 'E85', 'de l’E85'],
+  gplc: ['GPL', 'GPLc', 'du GPL']
+};
+const API = 'https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/prix-des-carburants-en-france-flux-instantane-v2/records';
+const OSRM = 'https://router.project-osrm.org/table/v1/driving/';
+const GEO = 'https://data.geopf.fr/geocodage/';
+const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
+const K = {cfg: 'p20.carbu.cfg.v1', data: 'p20.carbu.data.v1', hist: 'p20.carbu.hist.v1', osm: 'p20.carbu.osm.v1'};
+const DAY = 864e5, MAX_AGE = 7 * DAY, REFRESH = 10 * 60e3, DETOUR = 1.3;
+const DEF = [{name: 'Civic', fuel: 'sp95', tank: '', conso: ''}, {name: 'Berlingo', fuel: 'gazole', tank: '', conso: ''}];
+
+const load = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
+const keep = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+
+let cfg = Object.assign({pos: null, radius: 10, roundTrip: true, keepAwake: false, tab: 0}, load(K.cfg, {}));
+cfg.cars = DEF.map((c, i) => Object.assign({}, c, (cfg.cars || [])[i] || {}));
+if (cfg.pos && !(isFinite(cfg.pos.lat) && isFinite(cfg.pos.lon))) cfg.pos = null;
+if (!(cfg.tab >= 0 && cfg.tab < cfg.cars.length)) cfg.tab = 0;
+let data = load(K.data, null), hist = load(K.hist, {}) || {}, osm = load(K.osm, null);
+if (data && !(Array.isArray(data.stations) && data.road)) data = null;
+if (osm && !Array.isArray(osm.list)) osm = null;
+let busy = false, err = '', draft = null, wake = null, seq = 0, found = [], lastTry = 0;
+
+// Mise en forme
+const nf = o => new Intl.NumberFormat('fr-FR', o);
+const f1 = nf({minimumFractionDigits: 1, maximumFractionDigits: 1});
+const f2 = nf({minimumFractionDigits: 2, maximumFractionDigits: 2});
+const f3 = nf({minimumFractionDigits: 3, maximumFractionDigits: 3});
+const fL = nf({maximumFractionDigits: 1});
+const eur = v => f2.format(v) + '\u00a0€';
+const km = v => (v < 10 ? f1.format(v) : Math.round(v)) + '\u00a0km';
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const num = v => { const n = parseFloat(String(v == null ? '' : v).replace(',', '.')); return isFinite(n) && n > 0 ? n : null; };
+const dayKey = (t = Date.now()) => { const d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const hhmm = t => new Date(t).toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit'});
+const ago = t => { if (!t) return ''; const m = Math.max(1, Math.round((Date.now() - t) / 60e3)); if (m < 60) return 'il y a ' + m + ' min'; const h = Math.round(m / 60); return h < 48 ? 'il y a ' + h + ' h' : 'il y a ' + Math.round(h / 24) + ' j'; };
+const nice = s => String(s || '').toLowerCase()
+  .replace(/(^|[\s\-'’(])(\p{L})/gu, (m, a, b) => a + b.toUpperCase())
+  .replace(/ (De|Du|Des|La|Le|Les|Et|Sur|Aux|Au|En)(?= )/g, m => m.toLowerCase())
+  .replace(/ ([DL])(['’])/g, (m, a, b) => ' ' + a.toLowerCase() + b);
+
+// Distance à vol d'oiseau (km)
+const hav = (a, b) => { const r = Math.PI / 180, x = Math.sin((b.lat - a.lat) * r / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin((b.lon - a.lon) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(x)); };
+const trip = d => cfg.roundTrip ? 2 * d : d;
+const posKey = () => cfg.pos ? [cfg.pos.lat.toFixed(3), cfg.pos.lon.toFixed(3), cfg.radius].join('|') : '';
+const areaKey = () => cfg.pos ? [cfg.pos.lat.toFixed(2), cfg.pos.lon.toFixed(2), cfg.radius].join('|') : '';
+const maps = s => 'https://www.google.com/maps/dir/?api=1&destination=' + s.lat.toFixed(5) + ',' + s.lon.toFixed(5);
+const fresh = (s, f) => { const x = s.p[f]; return !!x && (!x[1] || Date.now() - x[1] < MAX_AGE); };
+
+const get = async (url, ms = 12000) => {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
+  try {
+    const r = await fetch(url, {signal: c.signal});
+    if (!r.ok) { const e = new Error('HTTP ' + r.status); e.status = r.status; throw e; }
+    return await r.json();
+  } finally { clearTimeout(t); }
+};
+
+// Une station des données officielles -> {id, adr, ville, lat, lon, p: {carburant: [prix, date]}}
+const norm = r => {
+  const g = r.geom; let lat, lon;
+  if (g && isFinite(g.lat) && isFinite(g.lon)) { lat = +g.lat; lon = +g.lon; }
+  else if (g && Array.isArray(g.coordinates)) { lon = +g.coordinates[0]; lat = +g.coordinates[1]; }
+  else if (typeof g === 'string' && g.includes(',')) { [lat, lon] = g.split(',').map(parseFloat); }
+  else { lat = parseFloat(r.latitude); lon = parseFloat(r.longitude); if (Math.abs(lat) > 90) { lat /= 1e5; lon /= 1e5; } }
+  if (!isFinite(lat) || !isFinite(lon)) return null;
+  let out = r.carburants_indisponibles || [];
+  if (!Array.isArray(out)) out = String(out).split(/[;,|]/);
+  out = out.map(x => String(x).trim());
+  const p = {};
+  for (const k in FUELS) {
+    const v = parseFloat(r[k + '_prix']);
+    if (!(v > 0.3 && v < 5) || out.includes(FUELS[k][1])) continue;
+    const t = Date.parse(String(r[k + '_maj'] || '').replace(/^(\d{4}-\d\d-\d\d) /, '$1T'));
+    p[k] = [v, isFinite(t) ? t : 0];
+  }
+  return {id: String(r.id), adr: nice(r.adresse), ville: nice(r.ville), lat, lon, p};
+};
+
+const fetchStations = async () => {
+  const pos = cfg.pos, fuels = [...new Set(cfg.cars.map(c => c.fuel))];
+  const geo = `within_distance(geom, geom'POINT(${pos.lon.toFixed(3)} ${pos.lat.toFixed(3)})', ${cfg.radius}km)`;
+  const has = geo + ' and (' + fuels.map(f => f + '_prix is not null').join(' or ') + ')';
+  const select = ['id', 'adresse', 'ville', 'geom', 'latitude', 'longitude', 'carburants_indisponibles'].concat(...fuels.map(f => [f + '_prix', f + '_maj'])).join(',');
+  let last;
+  for (const q of [{select, where: has}, {where: has}, {where: geo}]) {
+    try {
+      let rows = [];
+      for (let off = 0; off < 500; off += 100) {
+        const j = await get(API + '?' + new URLSearchParams(Object.assign({}, q, {limit: '100', offset: String(off)})));
+        const res = j.results || [];
+        rows = rows.concat(res);
+        if (res.length < 100 || rows.length >= (j.total_count || 0)) break;
+      }
+      return rows.map(norm).filter(s => s && hav(pos, s) <= cfg.radius + 0.5);
+    } catch (e) { last = e; if (e.status !== 400) break; }
+  }
+  throw last;
+};
+
+// Distances par la route depuis chez toi (km), pour les stations les plus intéressantes
+const roads = async list => {
+  if (!list.length) return {};
+  const o = cfg.pos;
+  const coords = [o.lon.toFixed(3) + ',' + o.lat.toFixed(3)].concat(list.map(s => s.lon.toFixed(5) + ',' + s.lat.toFixed(5))).join(';');
+  const j = await get(OSRM + coords + '?sources=0&annotations=distance', 9000);
+  const row = j.code === 'Ok' && j.distances && j.distances[0];
+  if (!row) throw new Error('osrm');
+  const out = {};
+  list.forEach((s, i) => { if (row[i + 1] != null) out[s.id] = row[i + 1] / 1000; });
+  return out;
+};
+
+const candidates = stations => {
+  const ids = new Set();
+  for (const c of cfg.cars) {
+    const tank = num(c.tank), conso = num(c.conso);
+    const L = stations.filter(s => fresh(s, c.fuel)).map(s => ({s, d: hav(cfg.pos, s) * DETOUR}));
+    const cost = x => tank && conso ? x.s.p[c.fuel][0] * (tank + trip(x.d) * conso / 100) : x.s.p[c.fuel][0];
+    L.sort((a, b) => cost(a) - cost(b)).slice(0, 15).forEach(x => ids.add(x.s.id));
+    L.sort((a, b) => a.d - b.d).slice(0, 5).forEach(x => ids.add(x.s.id));
+  }
+  return stations.filter(s => ids.has(s.id)).slice(0, 50);
+};
+
+// Noms des stations (ex. « Super U ») depuis OpenStreetMap : les données officielles n'en ont pas.
+// Rapprochement par la référence officielle quand elle est dans OSM, sinon par la station la plus proche (moins de 200 m).
+let namesBusy = false, namesTry = 0, namesTryKey = '', nk = '', nameCache = {}, refs = new Set();
+const fetchNames = async () => {
+  const key = areaKey();
+  if (namesBusy || (namesTryKey === key && Date.now() - namesTry < 30 * 60e3)) return;
+  namesBusy = true; namesTry = Date.now(); namesTryKey = key;
+  const p = cfg.pos, q = `[out:json][timeout:25];nwr["amenity"="fuel"](around:${Math.round((cfg.radius + 1) * 1000)},${p.lat.toFixed(3)},${p.lon.toFixed(3)});out tags center;`;
+  for (const u of OVERPASS) {
+    try {
+      const j = await get(u + '?data=' + encodeURIComponent(q), 30000);
+      const list = (j.elements || []).map(e => {
+        const t = e.tags || {}, c = e.center || e;
+        const brand = t.brand && !/^(ind[ée]pendante?|independent|aucune?|none|sans enseigne)$/i.test(t.brand.trim()) ? t.brand : '';
+        return [String(t['ref:FR:prix-carburants'] || ''), +c.lat, +c.lon, String(t.name || brand || t.operator || '').trim()];
+      }).filter(o => o[3] && isFinite(o[1]) && isFinite(o[2]));
+      osm = {key, ts: Date.now(), list};
+      keep(K.osm, osm);
+      break;
+    } catch (e) {}
+  }
+  namesBusy = false;
+  render();
+};
+const nameOf = s => {
+  const key = (data ? data.ts : 0) + '|' + (osm ? osm.ts : 0);
+  if (key !== nk) { nk = key; nameCache = {}; refs = new Set(data ? data.stations.map(x => x.id) : []); }
+  if (s.id in nameCache) return nameCache[s.id];
+  let n = '';
+  if (osm) {
+    const ex = osm.list.find(o => o[0] === s.id);
+    if (ex) n = ex[3];
+    else {
+      let best = 0.2;
+      for (const o of osm.list) {
+        if (o[0] && refs.has(o[0])) continue;
+        const d = hav(s, {lat: o[1], lon: o[2]});
+        if (d < best) { best = d; n = o[3]; }
+      }
+    }
+  }
+  return (nameCache[s.id] = n);
+};
+// Ce qu'on affiche : « Super U Pfastatt » + l'adresse, ou l'adresse + la ville si le nom est inconnu
+const title = s => {
+  const n = nameOf(s);
+  if (!n) return {main: s.adr, sub: s.ville};
+  return {main: s.ville && !n.toLowerCase().includes(s.ville.toLowerCase()) ? n + ' ' + s.ville : n, sub: s.adr};
+};
+
+// Historique local des prix, pour les flèches de tendance
+const remember = stations => {
+  const today = dayKey(), min = dayKey(Date.now() - 14 * DAY), fuels = new Set(cfg.cars.map(c => c.fuel));
+  for (const s of stations) for (const f of fuels) if (s.p[f]) (hist[s.id + '|' + f] = hist[s.id + '|' + f] || {})[today] = s.p[f][0];
+  for (const k in hist) { for (const d in hist[k]) if (d < min) delete hist[k][d]; if (!Object.keys(hist[k]).length) delete hist[k]; }
+  keep(K.hist, hist);
+};
+const trend = (id, f, p) => {
+  const h = hist[id + '|' + f], today = dayKey();
+  const prev = h && Object.keys(h).filter(d => d < today).sort().pop();
+  return prev ? Math.round((p - h[prev]) * 1000) / 1000 : 0;
+};
+
+// Coût réel d'un passage à la pompe : plein + carburant brûlé pour aller à la station
+const compute = c => {
+  const f = c.fuel, tank = num(c.tank), conso = num(c.conso), ok = !!(tank && conso);
+  const rows = data.stations.filter(s => fresh(s, f)).map(s => {
+    const r = data.road[s.id], est = r == null, d = est ? hav(cfg.pos, s) * DETOUR : r, pr = s.p[f][0], tk = trip(d);
+    const tripCost = ok ? pr * tk * conso / 100 : 0;
+    return {s, pr, t: s.p[f][1], d, est, tk, tripCost, total: (ok ? pr * tank : 0) + tripCost, tr: trend(s.id, f, pr)};
+  });
+  rows.sort((a, b) => ok ? a.total - b.total : a.pr - b.pr || a.d - b.d);
+  const near = rows.reduce((m, r) => !m || r.d < m.d ? r : m, null);
+  return {ok, tank, rows, near};
+};
+
+const arrow = tr => tr > 0 ? `<span class="up">▲ ${f3.format(tr)}</span>` : tr < 0 ? `<span class="down">▼ ${f3.format(-tr)}</span>` : '';
+const msg = (t, p, b = '') => `<div class="msg"><h2>${t}</h2><p>${p}</p>${b}</div>`;
+const station = r => {
+  const T = title(r.s);
+  return `<div class="st"><p class="nm">${esc(T.main)}</p><p class="meta">${esc(T.sub)} · ${r.est ? '≈ ' : ''}${km(r.d)}${r.t ? ' · prix mis à jour ' + ago(r.t) : ''}${r.tr ? ' · ' + arrow(r.tr) + ' € depuis hier' : ''}</p><a class="go" href="${maps(r.s)}" target="_blank" rel="noopener">Y aller</a></div>`;
+};
+const foot = () => `<p class="foot">Prix officiels <a href="https://www.prix-carburants.gouv.fr/" target="_blank" rel="noopener">prix-carburants.gouv.fr</a>, relevés à ${hhmm(data.ts)} et actualisés toutes les 10 minutes. Noms des stations et distances par la route : © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">contributeurs OpenStreetMap</a> (OSRM), ≈ = estimation. Les prix de plus de 7 jours sont ignorés.</p>`;
+
+const page = c => {
+  const [fuel, , du] = FUELS[c.fuel];
+  if (!cfg.pos) return msg('D’abord, ta position', 'L’appli cherche les stations autour de chez toi. Ta position reste enregistrée sur ce téléphone, nulle part ailleurs.', '<button class="btn solid" type="button" data-act="locate">Me localiser</button><button class="btn" type="button" data-act="settings">Saisir une adresse</button>');
+  if (!data || data.key !== posKey()) return err ? msg('Prix indisponibles', esc(err) + '. Vérifie la connexion, puis réessaie.', '<button class="btn solid" type="button" data-act="refresh">Réessayer</button>') : '<p class="load">Chargement des prix…</p>';
+  const R = compute(c);
+  const banner = err ? `<p class="banner">${esc(err)} · derniers prix de ${hhmm(data.ts)}</p>` : '';
+  if (!R.rows.length) return `<div class="hero">${banner}${msg('Aucune station', `Pas de station ${fuel} dans un rayon de ${cfg.radius}\u00a0km.`, '<button class="btn" type="button" data-act="settings">Changer le rayon</button>')}</div><div class="more">${foot()}</div>`;
+  const b = R.rows[0];
+  let hero, save = '';
+  if (R.ok) {
+    const n = R.near;
+    const cmp = n === b ? 'C’est aussi la station la plus proche de chez toi.' : `Par rapport à la plus proche (${esc(title(n.s).main)}, ${km(n.d)}), tu économises <b>${eur(n.total - b.total)}</b>, trajet compris.`;
+    hero = `<p class="kicker">Meilleur plein · ${fuel}</p><p class="total num">${eur(b.total)}</p><p class="perl num">${fL.format(R.tank)}\u00a0L à <b>${f3.format(b.pr)}\u00a0€</b> + ${eur(b.tripCost)} de trajet (${b.est ? '≈ ' : ''}${km(b.tk)}${cfg.roundTrip ? '\u00a0A/R' : ''})</p>${station(b)}`;
+    save = `<p class="save">${cmp}</p>`;
+  } else {
+    hero = `<p class="kicker">Le moins cher au litre · ${fuel}</p><p class="total num">${f3.format(b.pr)}<small>€/L</small></p>${station(b)}${msg('Le vrai coût du plein', 'Indique la taille du réservoir et la consommation de cette voiture pour comparer les stations, trajet compris.', '<button class="btn solid" type="button" data-act="settings">Renseigner</button>')}`;
+  }
+  const rest = R.rows.slice(1, 11).map(r => {
+    const T = title(r.s);
+    return `<li><a href="${maps(r.s)}" target="_blank" rel="noopener"><span class="pr num">${f3.format(r.pr)}${r.tr ? '<small>' + arrow(r.tr) + '</small>' : ''}</span><span class="ad">${esc(T.main)}<small>${esc(T.sub)} · ${r.est ? '≈ ' : ''}${km(r.d)}</small></span><span class="to num">${R.ok ? eur(r.total) + '<small>+' + eur(r.total - b.total) + '</small>' : ''}</span></a></li>`;
+  }).join('');
+  const more = R.rows.length > 1 ? `<h2 class="sub">${R.rows.length} stations vendent ${du} dans un rayon de ${cfg.radius}\u00a0km</h2><ol class="rows">${rest}</ol>` : '';
+  return `<div class="hero">${banner}${hero}</div><div class="more">${save}${more}${foot()}</div>`;
+};
+
+const head = () => {
+  const ok = !!(data && data.key === posKey());
+  $('where').innerHTML = cfg.pos ? `<b>${esc(cfg.pos.label || 'Chez toi')}</b>Rayon ${cfg.radius}\u00a0km${ok ? ' · prochaine à ' + hhmm(data.ts + REFRESH) : ''}` : '<b>Carburant</b>Position non définie';
+  $('upd-t').textContent = ok ? hhmm(data.ts) : '--:--';
+  $('upd-l').textContent = ok && dayKey(data.ts) !== dayKey() ? 'Actualisé le ' + new Date(data.ts).toLocaleDateString('fr-FR', {day: '2-digit', month: '2-digit'}) : 'Actualisé à';
+};
+const tabs = () => {
+  $('tabs').innerHTML = cfg.cars.map((c, i) => `<button type="button" role="tab" id="t${i}" aria-controls="p${i}" aria-selected="${i === cfg.tab}">${esc(c.name)}<span>${FUELS[c.fuel][0]}</span></button>`).join('');
+};
+const P = $('pages');
+P.innerHTML = cfg.cars.map((c, i) => `<section class="page" id="p${i}" role="tabpanel" aria-labelledby="t${i}"></section>`).join('');
+const render = () => {
+  head();
+  cfg.cars.forEach((c, i) => {
+    const el = $('p' + i), y = [el.scrollTop, ...[...el.children].map(x => x.scrollTop)];
+    el.innerHTML = page(c);
+    el.scrollTop = y[0];
+    [...el.children].forEach((x, j) => { if (y[j + 1]) x.scrollTop = y[j + 1]; });
+  });
+};
+const spin = on => { $('refresh').classList.toggle('busy', on); $('refresh').setAttribute('aria-busy', on); };
+
+const refresh = async () => {
+  if (!cfg.pos || busy) return;
+  busy = true; err = ''; lastTry = Date.now(); spin(true);
+  if (!data || data.key !== posKey()) render();
+  try {
+    const stations = await fetchStations();
+    let road = {};
+    try { road = await roads(candidates(stations)); } catch (e) { road = {}; }
+    data = {ts: Date.now(), key: posKey(), stations, road};
+    keep(K.data, data);
+    remember(stations);
+  } catch (e) {
+    err = navigator.onLine === false ? 'Pas de connexion' : 'Impossible de charger les prix';
+  }
+  busy = false; spin(false); render();
+  if (data && (!osm || osm.key !== areaKey() || Date.now() - osm.ts > 7 * DAY)) fetchNames();
+};
+
+let tt;
+const toast = (t, ms = 3500) => { const el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(tt); tt = setTimeout(() => { el.hidden = true; }, ms); };
+
+const place = async p => {
+  try {
+    const j = await get(GEO + 'reverse?' + new URLSearchParams({lon: p.lon.toFixed(3), lat: p.lat.toFixed(3), limit: '1'}), 6000);
+    const q = j.features && j.features[0] && j.features[0].properties;
+    return q ? q.city || q.label || '' : '';
+  } catch (e) { return ''; }
+};
+const locate = async () => {
+  toast('Recherche de ta position…', 20000);
+  try {
+    const c = await new Promise((ok, ko) => navigator.geolocation ? navigator.geolocation.getCurrentPosition(x => ok(x.coords), ko, {enableHighAccuracy: true, timeout: 20000, maximumAge: 300000}) : ko({code: 0}));
+    const p = {lat: c.latitude, lon: c.longitude, label: ''};
+    p.label = await place(p);
+    toast('Position enregistrée' + (p.label ? ' : ' + p.label : ''));
+    return p;
+  } catch (e) {
+    toast(e && e.code === 1 ? 'Localisation refusée. Autorise-la pour ce site dans Chrome, ou saisis ton adresse dans les réglages.' : 'Position introuvable. Réessaie, ou saisis ton adresse dans les réglages.', 6000);
+    return null;
+  }
+};
+
+const find = async q => {
+  const my = ++seq;
+  try {
+    const j = await get(GEO + 'search?' + new URLSearchParams({q, limit: '5'}), 8000);
+    if (my !== seq) return;
+    found = (j.features || []).filter(f => f.geometry && Array.isArray(f.geometry.coordinates));
+    $('addr-res').innerHTML = found.length ? found.map((f, i) => `<li><button type="button" data-i="${i}">${esc((f.properties || {}).label)}</button></li>`).join('') : '<li class="hint">Aucune adresse trouvée.</li>';
+  } catch (e) { if (my === seq) $('addr-res').innerHTML = '<li class="hint">Recherche impossible pour l’instant.</li>'; }
+};
+
+const showPos = () => { $('pos-now').innerHTML = draft.pos ? `Position : <b>${esc(draft.pos.label || 'définie')}</b>` : 'Position non définie'; };
+const openSheet = () => {
+  draft = {pos: cfg.pos};
+  $('radius').value = String(cfg.radius); $('rt').checked = cfg.roundTrip; $('awake').checked = cfg.keepAwake;
+  cfg.cars.forEach((c, i) => { $(`c${i}-name`).value = c.name; $(`c${i}-fuel`).value = c.fuel; $(`c${i}-tank`).value = c.tank; $(`c${i}-conso`).value = c.conso; $(`c${i}-tank`).removeAttribute('aria-invalid'); $(`c${i}-conso`).removeAttribute('aria-invalid'); });
+  $('addr').value = ''; $('addr-res').innerHTML = ''; $('sheet-err').textContent = ''; showPos();
+  $('sheet').hidden = false; $('close').focus();
+};
+const closeSheet = () => { $('sheet').hidden = true; $('gear').focus(); };
+const saveSheet = () => {
+  const cars = cfg.cars.map((c, i) => ({name: $(`c${i}-name`).value.trim() || DEF[i].name, fuel: $(`c${i}-fuel`).value, tank: $(`c${i}-tank`).value.trim(), conso: $(`c${i}-conso`).value.trim()}));
+  const bad = [];
+  cars.forEach((c, i) => {
+    const t = num(c.tank), k = num(c.conso);
+    const tb = c.tank !== '' && !(t >= 5 && t <= 200), kb = c.conso !== '' && !(k >= 1 && k <= 40);
+    $(`c${i}-tank`).setAttribute('aria-invalid', tb); $(`c${i}-conso`).setAttribute('aria-invalid', kb);
+    if (tb || kb) bad.push(c.name);
+  });
+  if (bad.length) { $('sheet-err').textContent = 'Vérifie ' + bad.join(' et ') + ' : réservoir entre 5 et 200 L, conso entre 1 et 40 L/100 km.'; return; }
+  Object.assign(cfg, {pos: draft.pos, radius: +$('radius').value || 10, roundTrip: $('rt').checked, keepAwake: $('awake').checked, cars});
+  keep(K.cfg, cfg);
+  closeSheet(); tabs(); render(); awake(); refresh();
+};
+
+const awake = async () => {
+  try {
+    if (cfg.keepAwake && 'wakeLock' in navigator && document.visibilityState === 'visible') {
+      if (!wake) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); }
+    } else if (wake) { await wake.release(); wake = null; }
+  } catch (e) { wake = null; }
+};
+
+// Onglets qu'on fait défiler en balayant
+const mark = i => {
+  if (cfg.tab !== i) { cfg.tab = i; keep(K.cfg, cfg); }
+  document.querySelectorAll('#tabs [role=tab]').forEach((b, j) => b.setAttribute('aria-selected', j === i));
+};
+const go = (i, smooth = true) => {
+  i = Math.max(0, Math.min(cfg.cars.length - 1, i));
+  P.scrollTo({left: i * P.clientWidth, behavior: smooth ? 'smooth' : 'auto'});
+  mark(i);
+};
+
+// Événements
+const fuelOpts = Object.keys(FUELS).map(k => `<option value="${k}">${FUELS[k][0]}</option>`).join('');
+cfg.cars.forEach((c, i) => { $(`c${i}-fuel`).innerHTML = fuelOpts; });
+let st, at;
+P.addEventListener('scroll', () => { clearTimeout(st); st = setTimeout(() => mark(Math.round(P.scrollLeft / P.clientWidth)), 80); }, {passive: true});
+$('tabs').addEventListener('click', e => { const b = e.target.closest('[role=tab]'); if (b) go(+b.id.slice(1)); });
+addEventListener('resize', () => P.scrollTo({left: cfg.tab * P.clientWidth}));
+addEventListener('keydown', e => {
+  if (!$('sheet').hidden) { if (e.key === 'Escape') closeSheet(); return; }
+  if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  if (e.key === 'ArrowRight') go(cfg.tab + 1);
+  if (e.key === 'ArrowLeft') go(cfg.tab - 1);
+});
+document.addEventListener('click', async e => {
+  const a = e.target.closest('[data-act]');
+  if (!a) return;
+  const act = a.dataset.act;
+  if (act === 'settings') openSheet();
+  if (act === 'refresh') refresh();
+  if (act === 'locate') { const p = await locate(); if (p) { cfg.pos = p; keep(K.cfg, cfg); render(); refresh(); } }
+});
+$('refresh').addEventListener('click', () => cfg.pos ? refresh() : openSheet());
+$('gear').addEventListener('click', openSheet);
+$('close').addEventListener('click', closeSheet);
+$('cancel').addEventListener('click', closeSheet);
+$('save').addEventListener('click', saveSheet);
+$('locate').addEventListener('click', async () => { const p = await locate(); if (p) { draft.pos = p; showPos(); } });
+$('addr').addEventListener('input', () => {
+  clearTimeout(at);
+  const q = $('addr').value.trim();
+  if (q.length < 4) { seq++; $('addr-res').innerHTML = ''; return; }
+  at = setTimeout(() => find(q), 400);
+});
+$('addr').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(at); const q = $('addr').value.trim(); if (q.length > 2) find(q); } });
+$('addr-res').addEventListener('click', e => {
+  const b = e.target.closest('button[data-i]');
+  if (!b) return;
+  const f = found[+b.dataset.i], pr = f.properties || {};
+  draft.pos = {lat: +f.geometry.coordinates[1], lon: +f.geometry.coordinates[0], label: pr.city || pr.label || ''};
+  $('addr').value = pr.label || ''; $('addr-res').innerHTML = ''; showPos();
+});
+document.addEventListener('visibilitychange', () => {
+  awake();
+  if (document.visibilityState === 'visible' && cfg.pos && (!data || Date.now() - data.ts >= REFRESH)) refresh();
+});
+addEventListener('online', () => refresh());
+
+// Actualisation automatique toutes les 10 minutes (et une nouvelle tentative par minute si le réseau a lâché)
+setInterval(() => {
+  if (document.visibilityState !== 'visible') return;
+  const now = Date.now();
+  if (cfg.pos && (!data || now - data.ts >= REFRESH) && now - lastTry >= 60e3) refresh(); else if (!busy) render();
+}, 30e3);
+
+// Démarrage
+tabs(); render(); awake();
+requestAnimationFrame(() => go(cfg.tab, false));
+if (cfg.pos && (!data || data.key !== posKey() || Date.now() - data.ts >= REFRESH)) refresh();
+else if (cfg.pos && data && (!osm || osm.key !== areaKey() || Date.now() - osm.ts > 7 * DAY)) fetchNames();
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
