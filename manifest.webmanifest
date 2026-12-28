@@ -1,7 +1,7 @@
 {
-  "name": "Carburant",
-  "short_name": "Carburant",
-  "description": "Prix des carburants autour de chez toi et vrai coût du plein, trajet compris.",
+  "name": "Mon P20",
+  "short_name": "Mon P20",
+  "description": "Écran d'accueil avec mes applis : prix de l'essence autour de chez moi, météo, et bientôt mon emploi du temps.",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",

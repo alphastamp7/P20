@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a2540">
-<title>Carburant</title>
+<title>Mon P20</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600&display=swap">
 <style>
-:root{color-scheme:dark;--bg:#0a2540;--card:#10304f;--line:rgba(143,211,255,.18);--ink:#fff;--mute:#a3bdd6;--sky:#8fd3ff;--pink:#ff5c8a;--padl:max(16px,env(safe-area-inset-left));--padr:max(16px,env(safe-area-inset-right))}
+:root{color-scheme:dark;--bg:#0a2540;--card:#10304f;--line:rgba(143,211,255,.18);--ink:#fff;--mute:#a3bdd6;--sky:#8fd3ff;--pink:#ff5c8a;--sun:#ffc94d;--padl:max(16px,env(safe-area-inset-left));--padr:max(16px,env(safe-area-inset-right))}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.45 "Hanken Grotesk",system-ui,Roboto,"Segoe UI",sans-serif;display:flex;flex-direction:column;overflow:hidden;-webkit-tap-highlight-color:transparent}
@@ -20,42 +20,77 @@ button{cursor:pointer}
 a{color:var(--sky)}
 :focus-visible{outline:2px solid var(--sky);outline-offset:2px}
 .num{font-variant-numeric:tabular-nums}
+.view{flex:1;min-height:0;display:flex;flex-direction:column}
+.view[hidden]{display:none}
+.icon{flex:none;width:44px;height:44px;border:0;border-radius:12px;background:none;display:grid;place-items:center;color:var(--sky)}
+.icon[hidden]{display:none}
+.icon svg{width:24px;height:24px}
+.icon.busy svg{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
 
+<!-- ============ ACCUEIL ============ -->
 <style>
-header{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;grid-template-areas:"where upd r g" "tabs tabs tabs tabs";align-items:center;column-gap:4px;padding:calc(env(safe-area-inset-top) + 8px) var(--padr) 0 var(--padl);border-bottom:1px solid var(--line)}
-.where{grid-area:where;margin:0;font-size:13px;color:var(--mute);line-height:1.3}
-.where b{display:block;color:var(--ink);font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.upd{grid-area:upd;margin:0 6px 0 8px;text-align:right;line-height:1}
-.upd small{display:block;font-size:12px;color:var(--mute);margin-bottom:3px}
-.upd b{font-size:34px;font-weight:300;letter-spacing:-.01em}
-#refresh{grid-area:r}#gear{grid-area:g}
-.icon{width:44px;height:44px;border:0;border-radius:12px;background:none;display:grid;place-items:center;color:var(--sky)}
-.icon svg{width:24px;height:24px}
-.icon.busy svg{animation:spin 1s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-.tabs{grid-area:tabs;display:flex;gap:2px;margin-top:4px;overflow-x:auto;scrollbar-width:none}
-.tabs button{flex:none;border:0;background:none;min-height:44px;padding:8px 12px 10px;font-size:17px;color:var(--mute);border-bottom:2px solid transparent;margin-bottom:-1px}
-.tabs button span{font-size:13px;margin-left:6px;opacity:.85}
-.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--sky)}
+.launch{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 14px) var(--padr) calc(env(safe-area-inset-bottom) + 16px) var(--padl)}
+.hbar{display:flex;align-items:flex-start;gap:4px}
+.clock{flex:1;margin:0;line-height:1}
+.clock b{display:block;font-size:clamp(60px,18vw,96px);font-weight:300;letter-spacing:-.03em}
+.clock span{display:block;margin-top:8px;font-size:18px;color:var(--mute)}
+.apps{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(150px,1fr);gap:12px;margin-top:22px}
+.app{display:flex;flex-direction:column;gap:4px;padding:16px;border:0;border-radius:20px;background:var(--card);color:var(--ink);text-align:left;text-decoration:none}
+.app svg{width:48px;height:48px;flex:none}
+.app b{margin-top:auto;font-size:21px;font-weight:600;line-height:1.2}
+.app span{font-size:14px;color:var(--mute);line-height:1.35}
+.app.off{opacity:.5;cursor:default}
+.app .ico{display:block;width:48px;height:48px}
+.app .ico svg{width:100%;height:100%}
 @media (min-aspect-ratio:4/3){
-  header{grid-template-columns:auto minmax(0,1fr) auto auto auto;grid-template-areas:"tabs where upd r g";padding-top:calc(env(safe-area-inset-top) + 4px)}
-  .tabs{margin:0;align-self:end}
-  .where{padding:0 12px 0 18px}
+  .launch{padding-top:calc(env(safe-area-inset-top) + 12px)}
+  .clock b{font-size:clamp(56px,20vh,110px)}
+  .apps{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);margin-top:16px}
 }
 </style>
-<header>
-  <div class="tabs" id="tabs" role="tablist" aria-label="Voitures"></div>
-  <p class="where" id="where"><b>Carburant</b>Position non définie</p>
-  <p class="upd" aria-live="polite"><small id="upd-l">Actualisé à</small><b class="num" id="upd-t">--:--</b></p>
-  <button class="icon" id="refresh" type="button" aria-label="Actualiser les prix"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1"/><path d="M20.5 3.5v5h-5"/></svg></button>
-  <button class="icon" id="gear" type="button" aria-label="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></button>
-</header>
+<div class="view" id="v-home">
+  <div class="launch">
+    <div class="hbar">
+      <p class="clock"><b class="num" id="h-time">--:--</b><span id="h-date"></span></p>
+      <button class="icon fs" type="button" aria-label="Plein écran"></button>
+      <button class="icon" type="button" data-act="settings" aria-label="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></button>
+    </div>
+    <nav class="apps" aria-label="Applications">
+      <a class="app" href="#essence" data-open="essence"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="9" y="8" width="18" height="32" rx="3" fill="#8fd3ff"/><rect x="12" y="11" width="12" height="9" rx="2" fill="#10304f"/><rect x="14" y="14" width="7" height="3" rx="1" fill="#ff5c8a"/><rect x="6" y="38" width="24" height="4" rx="2" fill="#8fd3ff"/><path d="M27 14h4a3 3 0 0 1 3 3v15a3 3 0 0 0 6 0V22l-4-4" fill="none" stroke="#8fd3ff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Essence</b><span id="h-ess">Prix autour de chez toi</span></a>
+      <a class="app" href="#meteo" data-open="meteo"><i class="ico" id="h-met-ico"></i><b>Météo</b><span id="h-met">Prévisions du jour</span></a>
+      <div class="app off" aria-disabled="true"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="10" width="34" height="31" rx="4" fill="none" stroke="#8fd3ff" stroke-width="2.6"/><path d="M7 18h34M16 6v8M32 6v8" stroke="#8fd3ff" stroke-width="2.6" stroke-linecap="round"/><g fill="#8fd3ff"><rect x="13" y="23" width="6" height="5" rx="1"/><rect x="21" y="23" width="6" height="5" rx="1"/><rect x="29" y="23" width="6" height="5" rx="1" fill="#ff5c8a"/><rect x="13" y="31" width="6" height="5" rx="1"/><rect x="21" y="31" width="6" height="5" rx="1"/></g></svg><b>Emploi du temps</b><span>Bientôt</span></div>
+    </nav>
+  </div>
+</div>
 
+<!-- ============ ESSENCE ============ -->
 <style>
+.hd{flex:none;padding:calc(env(safe-area-inset-top) + 6px) var(--padr) 0 var(--padl);border-bottom:1px solid var(--line)}
+.where{margin:0;font-size:13px;color:var(--mute);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.where b{display:block;color:var(--ink);font-size:17px;font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.upd{margin:0 6px;text-align:right;line-height:1;white-space:nowrap}
+.upd small{display:block;font-size:12px;color:var(--mute);margin-bottom:3px}
+.upd b{font-size:30px;font-weight:300;letter-spacing:-.01em}
+.hd-e{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;grid-template-areas:"home where fs r g" "tabs tabs upd upd upd";align-items:center;column-gap:2px}
+.hd-e .home{grid-area:home}.hd-e .where{grid-area:where;padding-left:4px}.hd-e .fs{grid-area:fs}#refresh{grid-area:r}#gear{grid-area:g}.hd-e .upd{grid-area:upd;padding-bottom:6px}
+.tabs{grid-area:tabs;display:flex;gap:2px;margin-top:2px;overflow-x:auto;scrollbar-width:none;align-self:end}
+.tabs button{flex:none;border:0;background:none;min-height:44px;padding:8px 8px 10px;font-size:16px;color:var(--mute);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button span{display:none;font-size:13px;margin-left:6px;opacity:.85}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--sky)}
+@media (min-aspect-ratio:4/3){
+  .hd-e{grid-template-columns:auto auto minmax(0,1fr) auto auto auto auto;grid-template-areas:"home tabs where upd fs r g"}
+  .hd-e .where{padding:0 12px 0 16px}
+  .hd-e .upd{padding-bottom:0}
+  .upd b{font-size:34px}
+  .tabs button{font-size:17px;padding:8px 10px 10px}
+  .tabs button span{display:inline}
+  .tabs{margin:0}
+}
 main{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
 main::-webkit-scrollbar,.tabs::-webkit-scrollbar{display:none}
 .page{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;overscroll-behavior-y:contain;padding:16px var(--padr) calc(env(safe-area-inset-bottom) + 24px) var(--padl)}
@@ -106,10 +141,86 @@ main::-webkit-scrollbar,.tabs::-webkit-scrollbar{display:none}
   .msg{margin-top:0}
   .load{margin-top:0}
 }
-@media (min-aspect-ratio:4/3) and (min-width:1140px){.page{padding-left:calc(50vw - 550px);padding-right:calc(50vw - 550px)}}
+@media (min-aspect-ratio:4/3) and (min-width:1140px){.page,.wpage{padding-left:calc(50vw - 550px);padding-right:calc(50vw - 550px)}}
 </style>
-<main id="pages"></main>
+<div class="view" id="v-essence" hidden>
+  <header class="hd hd-e">
+    <button class="icon home" type="button" data-act="home" aria-label="Accueil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/></svg></button>
+    <div class="tabs" id="tabs" role="tablist" aria-label="Voitures"></div>
+    <p class="where" id="where"><b>Essence</b>Position non définie</p>
+    <p class="upd" aria-live="polite"><small id="upd-l">Actualisé à</small><b class="num" id="upd-t">--:--</b></p>
+    <button class="icon fs" type="button" aria-label="Plein écran"></button>
+    <button class="icon" id="refresh" type="button" aria-label="Actualiser les prix"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1"/><path d="M20.5 3.5v5h-5"/></svg></button>
+    <button class="icon" id="gear" type="button" data-act="settings" aria-label="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></button>
+  </header>
+  <main id="pages"></main>
+</div>
 
+<!-- ============ MÉTÉO ============ -->
+<style>
+.hd-m{display:flex;align-items:center;gap:2px;padding-bottom:6px}
+.hd-m .where{flex:1;padding-left:4px}
+.wpage{flex:1;min-height:0;overflow-y:auto;overscroll-behavior-y:contain;padding:16px var(--padr) calc(env(safe-area-inset-bottom) + 24px) var(--padl)}
+.now{display:flex;align-items:center;gap:12px}
+.now svg{width:92px;height:92px;flex:none}
+.temp{margin:0;font-size:clamp(68px,22vw,104px);font-weight:300;line-height:1;letter-spacing:-.03em}
+.desc{margin:6px 0 0;font-size:19px}
+.wmeta{margin:4px 0 0;font-size:14px;color:var(--mute)}
+.tip{margin:14px 0 0;padding:10px 14px;border-radius:14px;background:var(--card);font-size:15px}
+.tip p{margin:0}.tip p+p{margin-top:4px}
+.rain{margin-top:16px}
+.wsub{margin:22px 0 8px;font-size:14px;font-weight:600;color:var(--mute)}
+.rain .wsub{margin-top:0}
+.bars{display:flex;align-items:flex-end;gap:4px;height:40px;border-bottom:1px solid var(--line)}
+.bars i{flex:1;min-height:3px;border-radius:3px 3px 0 0;background:var(--sky)}
+.bars i.z{background:var(--line)}
+.blab{display:flex;justify-content:space-between;margin-top:3px;font-size:12px;color:var(--mute)}
+.hours{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.hours::-webkit-scrollbar{display:none}
+.hr{flex:none;width:58px;padding:8px 0;border-radius:12px;text-align:center}
+.hr:first-child{background:var(--card)}
+.hr small{display:block;font-size:13px;color:var(--mute)}
+.hr svg{display:block;width:34px;height:34px;margin:3px auto 2px}
+.hr b{display:block;font-size:18px;font-weight:400}
+.hr em{display:block;min-height:16px;font-size:12px;font-style:normal;color:var(--sky)}
+.days{list-style:none;margin:0;padding:0}
+.day{display:grid;grid-template-columns:6.4em 30px 2.2em minmax(0,1fr) 2.2em 2.9em;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
+.day svg{width:30px;height:30px}
+.range{position:relative;height:6px;border-radius:3px;background:var(--line)}
+.range i{position:absolute;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,var(--sky),var(--sun))}
+.lo{color:var(--mute);text-align:right}
+.pp{font-size:13px;color:var(--sky);text-align:right}
+@media (min-aspect-ratio:4/3){
+  .wpage{display:grid;grid-template-columns:minmax(0,9fr) minmax(0,11fr);grid-template-rows:minmax(0,1fr);gap:0 28px;overflow:hidden;padding:12px var(--padr) calc(env(safe-area-inset-bottom) + 8px) var(--padl)}
+  .wl,.wr{overflow-y:auto;overscroll-behavior-y:contain;padding-bottom:12px}
+  .hd-m .upd b{font-size:34px}
+  .now svg{width:62px;height:62px}
+  .temp{font-size:clamp(50px,17vh,100px)}
+  .desc{margin-top:4px;font-size:16px}
+  .wmeta{margin-top:2px;font-size:13px}
+  .wmeta+.wmeta{display:none}
+  .tip{margin-top:8px;padding:6px 10px;font-size:13.5px}
+  .tip p+p{margin-top:2px}
+  .rain{margin-top:8px}
+  .rain .wsub{margin-bottom:4px}
+  .bars{height:26px}
+  .wr .wsub:first-child{margin-top:0}
+  .wsub{margin:14px 0 6px}
+  .day{padding:4px 0}
+}
+</style>
+<div class="view" id="v-meteo" hidden>
+  <header class="hd hd-m">
+    <button class="icon home" type="button" data-act="home" aria-label="Accueil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/></svg></button>
+    <p class="where" id="m-where"><b>Météo</b>Position non définie</p>
+    <p class="upd" aria-live="polite"><small id="m-upd-l">Actualisé à</small><b class="num" id="m-upd-t">--:--</b></p>
+    <button class="icon fs" type="button" aria-label="Plein écran"></button>
+    <button class="icon" id="m-refresh" type="button" data-act="wrefresh" aria-label="Actualiser la météo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1"/><path d="M20.5 3.5v5h-5"/></svg></button>
+  </header>
+  <div class="wpage" id="m-main"></div>
+</div>
+
+<!-- ============ RÉGLAGES ============ -->
 <style>
 .sheet{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;background:var(--bg)}
 .sheet[hidden]{display:none}
@@ -154,10 +265,13 @@ label{display:block;margin:12px 0 4px;font-size:14px;color:var(--mute)}
       <label for="addr">Ou cherche ton adresse</label>
       <input class="inp" id="addr" type="search" placeholder="ex. 1 place Kléber, Strasbourg" autocomplete="off" enterkeyhint="search">
       <ul class="res" id="addr-res"></ul>
+      <label class="check"><input type="checkbox" id="awake"> Garder l'écran allumé</label>
+    </fieldset>
+    <fieldset>
+      <legend>Essence</legend>
       <label for="radius">Chercher les stations dans un rayon de</label>
       <select class="inp" id="radius"><option value="5">5 km</option><option value="10">10 km</option><option value="15">15 km</option><option value="20">20 km</option><option value="30">30 km</option></select>
       <label class="check"><input type="checkbox" id="rt"> Compter le trajet aller-retour</label>
-      <label class="check"><input type="checkbox" id="awake"> Garder l'écran allumé</label>
     </fieldset>
     <fieldset>
       <legend>Voiture 1</legend>
@@ -187,7 +301,59 @@ label{display:block;margin:12px 0 4px;font-size:14px;color:var(--mute)}
 {
 const $ = id => document.getElementById(id);
 
-// Carburants : [libellé, nom dans les données officielles, forme en phrase]
+/* ---------- Commun ---------- */
+const K = {cfg: 'p20.carbu.cfg.v1', data: 'p20.carbu.data.v1', hist: 'p20.carbu.hist.v1', osm: 'p20.carbu.osm.v1', meteo: 'p20.meteo.data.v1'};
+const DAY = 864e5;
+const load = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
+const keep = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+
+const nf = o => new Intl.NumberFormat('fr-FR', o);
+const f1 = nf({minimumFractionDigits: 1, maximumFractionDigits: 1});
+const f2 = nf({minimumFractionDigits: 2, maximumFractionDigits: 2});
+const f3 = nf({minimumFractionDigits: 3, maximumFractionDigits: 3});
+const fL = nf({maximumFractionDigits: 1});
+const eur = v => f2.format(v) + '\u00a0€';
+const km = v => (v < 10 ? f1.format(v) : Math.round(v)) + '\u00a0km';
+const deg = v => Math.round(v) + '°';
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const num = v => { const n = parseFloat(String(v == null ? '' : v).replace(',', '.')); return isFinite(n) && n > 0 ? n : null; };
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const dayKey = (t = Date.now()) => { const d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const hhmm = t => new Date(t).toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit'});
+const ago = t => { if (!t) return ''; const m = Math.max(1, Math.round((Date.now() - t) / 60e3)); if (m < 60) return 'il y a ' + m + ' min'; const h = Math.round(m / 60); return h < 48 ? 'il y a ' + h + ' h' : 'il y a ' + Math.round(h / 24) + ' j'; };
+// Heure locale « 2026-12-28T16:00 » ou date « 2026-12-28 » -> horodatage
+const lt = s => { const [d, t = '00:00'] = String(s).split('T'), [y, m, j] = d.split('-').map(Number), [h, mi] = t.split(':').map(Number); return new Date(y, m - 1, j, h || 0, mi || 0).getTime(); };
+const nice = s => String(s || '').toLowerCase()
+  .replace(/(^|[\s\-'’(])(\p{L})/gu, (m, a, b) => a + b.toUpperCase())
+  .replace(/ (De|Du|Des|La|Le|Les|Et|Sur|Aux|Au|En)(?= )/g, m => m.toLowerCase())
+  .replace(/ ([DL])(['’])/g, (m, a, b) => ' ' + a.toLowerCase() + b);
+const hav = (a, b) => { const r = Math.PI / 180, x = Math.sin((b.lat - a.lat) * r / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin((b.lon - a.lon) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(x)); };
+const get = async (url, ms = 12000) => {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
+  try {
+    const r = await fetch(url, {signal: c.signal});
+    if (!r.ok) { const e = new Error('HTTP ' + r.status); e.status = r.status; throw e; }
+    return await r.json();
+  } finally { clearTimeout(t); }
+};
+const msg = (t, p, b = '') => `<div class="msg"><h2>${t}</h2><p>${p}</p>${b}</div>`;
+let tt;
+const toast = (t, ms = 3500) => { const el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(tt); tt = setTimeout(() => { el.hidden = true; }, ms); };
+const keepScroll = (el, html) => {
+  const y = [el.scrollTop, ...[...el.children].map(x => x.scrollTop)];
+  el.innerHTML = html;
+  el.scrollTop = y[0];
+  [...el.children].forEach((x, j) => { if (y[j + 1]) x.scrollTop = y[j + 1]; });
+};
+
+/* ---------- Réglages partagés ---------- */
+const DEF = [{name: 'Civic', fuel: 'sp95', tank: '45', conso: '7,5'}, {name: 'Berlingo', fuel: 'gazole', tank: '55', conso: '6'}];
+let cfg = Object.assign({pos: null, radius: 10, roundTrip: true, keepAwake: false, tab: 0}, load(K.cfg, {}));
+cfg.cars = DEF.map((c, i) => { const s = (cfg.cars || [])[i] || {}; return {name: s.name || c.name, fuel: s.fuel || c.fuel, tank: s.tank || c.tank, conso: s.conso || c.conso}; });
+if (cfg.pos && !(isFinite(cfg.pos.lat) && isFinite(cfg.pos.lon))) cfg.pos = null;
+if (!(cfg.tab >= 0 && cfg.tab < cfg.cars.length)) cfg.tab = 0;
+
+/* ================= ESSENCE ================= */
 const FUELS = {
   gazole: ['Gazole', 'Gazole', 'du gazole'],
   sp95: ['SP95', 'SP95', 'du SP95'],
@@ -200,56 +366,18 @@ const API = 'https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/pri
 const OSRM = 'https://router.project-osrm.org/table/v1/driving/';
 const GEO = 'https://data.geopf.fr/geocodage/';
 const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
-const K = {cfg: 'p20.carbu.cfg.v1', data: 'p20.carbu.data.v1', hist: 'p20.carbu.hist.v1', osm: 'p20.carbu.osm.v1'};
-const DAY = 864e5, MAX_AGE = 7 * DAY, REFRESH = 10 * 60e3, DETOUR = 1.3;
-const DEF = [{name: 'Civic', fuel: 'sp95', tank: '', conso: ''}, {name: 'Berlingo', fuel: 'gazole', tank: '', conso: ''}];
+const MAX_AGE = 7 * DAY, REFRESH = 10 * 60e3, DETOUR = 1.3;
 
-const load = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
-const keep = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-
-let cfg = Object.assign({pos: null, radius: 10, roundTrip: true, keepAwake: false, tab: 0}, load(K.cfg, {}));
-cfg.cars = DEF.map((c, i) => Object.assign({}, c, (cfg.cars || [])[i] || {}));
-if (cfg.pos && !(isFinite(cfg.pos.lat) && isFinite(cfg.pos.lon))) cfg.pos = null;
-if (!(cfg.tab >= 0 && cfg.tab < cfg.cars.length)) cfg.tab = 0;
 let data = load(K.data, null), hist = load(K.hist, {}) || {}, osm = load(K.osm, null);
 if (data && !(Array.isArray(data.stations) && data.road)) data = null;
 if (osm && !Array.isArray(osm.list)) osm = null;
-let busy = false, err = '', draft = null, wake = null, seq = 0, found = [], lastTry = 0;
+let busy = false, err = '', draft = null, wake = null, seq = 0, found = [], lastTry = 0, view = 'home';
 
-// Mise en forme
-const nf = o => new Intl.NumberFormat('fr-FR', o);
-const f1 = nf({minimumFractionDigits: 1, maximumFractionDigits: 1});
-const f2 = nf({minimumFractionDigits: 2, maximumFractionDigits: 2});
-const f3 = nf({minimumFractionDigits: 3, maximumFractionDigits: 3});
-const fL = nf({maximumFractionDigits: 1});
-const eur = v => f2.format(v) + '\u00a0€';
-const km = v => (v < 10 ? f1.format(v) : Math.round(v)) + '\u00a0km';
-const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
-const num = v => { const n = parseFloat(String(v == null ? '' : v).replace(',', '.')); return isFinite(n) && n > 0 ? n : null; };
-const dayKey = (t = Date.now()) => { const d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
-const hhmm = t => new Date(t).toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit'});
-const ago = t => { if (!t) return ''; const m = Math.max(1, Math.round((Date.now() - t) / 60e3)); if (m < 60) return 'il y a ' + m + ' min'; const h = Math.round(m / 60); return h < 48 ? 'il y a ' + h + ' h' : 'il y a ' + Math.round(h / 24) + ' j'; };
-const nice = s => String(s || '').toLowerCase()
-  .replace(/(^|[\s\-'’(])(\p{L})/gu, (m, a, b) => a + b.toUpperCase())
-  .replace(/ (De|Du|Des|La|Le|Les|Et|Sur|Aux|Au|En)(?= )/g, m => m.toLowerCase())
-  .replace(/ ([DL])(['’])/g, (m, a, b) => ' ' + a.toLowerCase() + b);
-
-// Distance à vol d'oiseau (km)
-const hav = (a, b) => { const r = Math.PI / 180, x = Math.sin((b.lat - a.lat) * r / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin((b.lon - a.lon) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(x)); };
 const trip = d => cfg.roundTrip ? 2 * d : d;
 const posKey = () => cfg.pos ? [cfg.pos.lat.toFixed(3), cfg.pos.lon.toFixed(3), cfg.radius].join('|') : '';
 const areaKey = () => cfg.pos ? [cfg.pos.lat.toFixed(2), cfg.pos.lon.toFixed(2), cfg.radius].join('|') : '';
 const maps = s => 'https://www.google.com/maps/dir/?api=1&destination=' + s.lat.toFixed(5) + ',' + s.lon.toFixed(5);
 const fresh = (s, f) => { const x = s.p[f]; return !!x && (!x[1] || Date.now() - x[1] < MAX_AGE); };
-
-const get = async (url, ms = 12000) => {
-  const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
-  try {
-    const r = await fetch(url, {signal: c.signal});
-    if (!r.ok) { const e = new Error('HTTP ' + r.status); e.status = r.status; throw e; }
-    return await r.json();
-  } finally { clearTimeout(t); }
-};
 
 // Une station des données officielles -> {id, adr, ville, lat, lon, p: {carburant: [prix, date]}}
 const norm = r => {
@@ -318,8 +446,7 @@ const candidates = stations => {
   return stations.filter(s => ids.has(s.id)).slice(0, 50);
 };
 
-// Noms des stations (ex. « Super U ») depuis OpenStreetMap : les données officielles n'en ont pas.
-// Rapprochement par la référence officielle quand elle est dans OSM, sinon par la station la plus proche (moins de 200 m).
+// Noms des stations depuis OpenStreetMap (les données officielles n'en ont pas)
 let namesBusy = false, namesTry = 0, namesTryKey = '', nk = '', nameCache = {}, refs = new Set();
 const fetchNames = async () => {
   const key = areaKey();
@@ -340,7 +467,7 @@ const fetchNames = async () => {
     } catch (e) {}
   }
   namesBusy = false;
-  render();
+  render(); hRender();
 };
 const nameOf = s => {
   const key = (data ? data.ts : 0) + '|' + (osm ? osm.ts : 0);
@@ -361,7 +488,6 @@ const nameOf = s => {
   }
   return (nameCache[s.id] = n);
 };
-// Ce qu'on affiche : « Super U Pfastatt » + l'adresse, ou l'adresse + la ville si le nom est inconnu
 const title = s => {
   const n = nameOf(s);
   if (!n) return {main: s.adr, sub: s.ville};
@@ -395,16 +521,16 @@ const compute = c => {
 };
 
 const arrow = tr => tr > 0 ? `<span class="up">▲ ${f3.format(tr)}</span>` : tr < 0 ? `<span class="down">▼ ${f3.format(-tr)}</span>` : '';
-const msg = (t, p, b = '') => `<div class="msg"><h2>${t}</h2><p>${p}</p>${b}</div>`;
 const station = r => {
   const T = title(r.s);
   return `<div class="st"><p class="nm">${esc(T.main)}</p><p class="meta">${esc(T.sub)} · ${r.est ? '≈ ' : ''}${km(r.d)}${r.t ? ' · prix mis à jour ' + ago(r.t) : ''}${r.tr ? ' · ' + arrow(r.tr) + ' € depuis hier' : ''}</p><a class="go" href="${maps(r.s)}" target="_blank" rel="noopener">Y aller</a></div>`;
 };
 const foot = () => `<p class="foot">Prix officiels <a href="https://www.prix-carburants.gouv.fr/" target="_blank" rel="noopener">prix-carburants.gouv.fr</a>, relevés à ${hhmm(data.ts)} et actualisés toutes les 10 minutes. Noms des stations et distances par la route : © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">contributeurs OpenStreetMap</a> (OSRM), ≈ = estimation. Les prix de plus de 7 jours sont ignorés.</p>`;
+const needPos = what => msg('D’abord, ta position', `${what} Ta position reste enregistrée sur ce téléphone, nulle part ailleurs.`, '<button class="btn solid" type="button" data-act="locate">Me localiser</button><button class="btn" type="button" data-act="settings">Saisir une adresse</button>');
 
 const page = c => {
   const [fuel, , du] = FUELS[c.fuel];
-  if (!cfg.pos) return msg('D’abord, ta position', 'L’appli cherche les stations autour de chez toi. Ta position reste enregistrée sur ce téléphone, nulle part ailleurs.', '<button class="btn solid" type="button" data-act="locate">Me localiser</button><button class="btn" type="button" data-act="settings">Saisir une adresse</button>');
+  if (!cfg.pos) return needPos('L’appli cherche les stations autour de chez toi.');
   if (!data || data.key !== posKey()) return err ? msg('Prix indisponibles', esc(err) + '. Vérifie la connexion, puis réessaie.', '<button class="btn solid" type="button" data-act="refresh">Réessayer</button>') : '<p class="load">Chargement des prix…</p>';
   const R = compute(c);
   const banner = err ? `<p class="banner">${esc(err)} · derniers prix de ${hhmm(data.ts)}</p>` : '';
@@ -427,31 +553,24 @@ const page = c => {
   return `<div class="hero">${banner}${hero}</div><div class="more">${save}${more}${foot()}</div>`;
 };
 
+const updLabel = ts => dayKey(ts) !== dayKey() ? 'Actualisé le ' + new Date(ts).toLocaleDateString('fr-FR', {day: '2-digit', month: '2-digit'}) : 'Actualisé à';
 const head = () => {
   const ok = !!(data && data.key === posKey());
-  $('where').innerHTML = cfg.pos ? `<b>${esc(cfg.pos.label || 'Chez toi')}</b>Rayon ${cfg.radius}\u00a0km${ok ? ' · prochaine à ' + hhmm(data.ts + REFRESH) : ''}` : '<b>Carburant</b>Position non définie';
+  $('where').innerHTML = cfg.pos ? `<b>${esc(cfg.pos.label || 'Chez toi')}</b>Rayon ${cfg.radius}\u00a0km${ok ? ' · prochaine à ' + hhmm(data.ts + REFRESH) : ''}` : '<b>Essence</b>Position non définie';
   $('upd-t').textContent = ok ? hhmm(data.ts) : '--:--';
-  $('upd-l').textContent = ok && dayKey(data.ts) !== dayKey() ? 'Actualisé le ' + new Date(data.ts).toLocaleDateString('fr-FR', {day: '2-digit', month: '2-digit'}) : 'Actualisé à';
+  $('upd-l').textContent = ok ? updLabel(data.ts) : 'Actualisé à';
 };
 const tabs = () => {
   $('tabs').innerHTML = cfg.cars.map((c, i) => `<button type="button" role="tab" id="t${i}" aria-controls="p${i}" aria-selected="${i === cfg.tab}">${esc(c.name)}<span>${FUELS[c.fuel][0]}</span></button>`).join('');
 };
 const P = $('pages');
 P.innerHTML = cfg.cars.map((c, i) => `<section class="page" id="p${i}" role="tabpanel" aria-labelledby="t${i}"></section>`).join('');
-const render = () => {
-  head();
-  cfg.cars.forEach((c, i) => {
-    const el = $('p' + i), y = [el.scrollTop, ...[...el.children].map(x => x.scrollTop)];
-    el.innerHTML = page(c);
-    el.scrollTop = y[0];
-    [...el.children].forEach((x, j) => { if (y[j + 1]) x.scrollTop = y[j + 1]; });
-  });
-};
-const spin = on => { $('refresh').classList.toggle('busy', on); $('refresh').setAttribute('aria-busy', on); };
+const render = () => { head(); cfg.cars.forEach((c, i) => keepScroll($('p' + i), page(c))); };
+const spin = (id, on) => { $(id).classList.toggle('busy', on); $(id).setAttribute('aria-busy', on); };
 
 const refresh = async () => {
   if (!cfg.pos || busy) return;
-  busy = true; err = ''; lastTry = Date.now(); spin(true);
+  busy = true; err = ''; lastTry = Date.now(); spin('refresh', true);
   if (!data || data.key !== posKey()) render();
   try {
     const stations = await fetchStations();
@@ -463,13 +582,189 @@ const refresh = async () => {
   } catch (e) {
     err = navigator.onLine === false ? 'Pas de connexion' : 'Impossible de charger les prix';
   }
-  busy = false; spin(false); render();
+  busy = false; spin('refresh', false); render(); hRender();
   if (data && (!osm || osm.key !== areaKey() || Date.now() - osm.ts > 7 * DAY)) fetchNames();
 };
 
-let tt;
-const toast = (t, ms = 3500) => { const el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(tt); tt = setTimeout(() => { el.hidden = true; }, ms); };
+// Onglets qu'on fait défiler en balayant
+const mark = i => {
+  if (cfg.tab !== i) { cfg.tab = i; keep(K.cfg, cfg); }
+  document.querySelectorAll('#tabs [role=tab]').forEach((b, j) => b.setAttribute('aria-selected', j === i));
+};
+const go = (i, smooth = true) => {
+  i = Math.max(0, Math.min(cfg.cars.length - 1, i));
+  P.scrollTo({left: i * P.clientWidth, behavior: smooth ? 'smooth' : 'auto'});
+  mark(i);
+};
 
+/* ================= MÉTÉO ================= */
+const MET = 'https://api.open-meteo.com/v1/forecast', WEVERY = 15 * 60e3;
+let wdata = load(K.meteo, null), wbusy = false, werr = '', wlast = 0;
+if (wdata && !(wdata.j && wdata.j.current && wdata.j.hourly && wdata.j.daily)) wdata = null;
+const wkey = () => cfg.pos ? cfg.pos.lat.toFixed(2) + '|' + cfg.pos.lon.toFixed(2) : '';
+
+const WMO = {0: 'Ciel dégagé', 1: 'Plutôt dégagé', 2: 'Éclaircies', 3: 'Couvert', 45: 'Brouillard', 48: 'Brouillard givrant', 51: 'Bruine légère', 53: 'Bruine', 55: 'Bruine dense', 56: 'Bruine verglaçante', 57: 'Bruine verglaçante', 61: 'Pluie faible', 63: 'Pluie', 65: 'Forte pluie', 66: 'Pluie verglaçante', 67: 'Pluie verglaçante', 71: 'Neige faible', 73: 'Neige', 75: 'Forte neige', 77: 'Grains de neige', 80: 'Averses', 81: 'Averses', 82: 'Fortes averses', 85: 'Averses de neige', 86: 'Fortes averses de neige', 95: 'Orage', 96: 'Orage avec grêle', 99: 'Orage avec grêle'};
+const FREEZE = [48, 56, 57, 66, 67];
+
+// Pictogrammes météo dessinés en SVG
+const CLOUD = (c = '#e8f2fb', dx = 0, dy = 0) => `<g fill="${c}" transform="translate(${dx} ${dy})"><circle cx="24" cy="36" r="9"/><circle cx="34" cy="30" r="12"/><circle cx="45" cy="37" r="8"/><rect x="24" y="36" width="21" height="9"/></g>`;
+const RAYS = (cx, cy, r1, r2) => [0, 45, 90, 135, 180, 225, 270, 315].map(a => { const t = a * Math.PI / 180; return `M${(cx + r1 * Math.cos(t)).toFixed(1)} ${(cy + r1 * Math.sin(t)).toFixed(1)}L${(cx + r2 * Math.cos(t)).toFixed(1)} ${(cy + r2 * Math.sin(t)).toFixed(1)}`; }).join('');
+const SUN = `<circle cx="32" cy="32" r="11" fill="#ffc94d"/><path d="${RAYS(32, 32, 16, 22)}" stroke="#ffc94d" stroke-width="3" stroke-linecap="round"/>`;
+const SUN_S = `<circle cx="22" cy="22" r="8" fill="#ffc94d"/><path d="${RAYS(22, 22, 12, 16)}" stroke="#ffc94d" stroke-width="2.6" stroke-linecap="round"/>`;
+const MOON = '<path d="M38 12a17 17 0 1 0 14 27 14 14 0 0 1-14-27z" fill="#ffe7a3"/>';
+const MOON_S = '<path d="M26 9a12 12 0 1 0 10 19 10 10 0 0 1-10-19z" fill="#ffe7a3"/>';
+const RAIN = '<path d="M24 50l-2.5 6M33 50l-2.5 6M42 50l-2.5 6" stroke="#8fd3ff" stroke-width="3" stroke-linecap="round"/>';
+const DRIZZLE = '<path d="M27 50l-1.5 4M38 50l-1.5 4" stroke="#8fd3ff" stroke-width="3" stroke-linecap="round"/>';
+const SNOW = '<g fill="#fff"><circle cx="23" cy="53" r="2.6"/><circle cx="33" cy="56" r="2.6"/><circle cx="43" cy="53" r="2.6"/></g>';
+const BOLT = '<path d="M33 41l-7 12h6l-3 9 10-13h-6l4-8z" fill="#ffc94d"/>';
+const FOG = '<path d="M16 51h32M20 57h24" stroke="#a3bdd6" stroke-width="3" stroke-linecap="round"/>';
+const wico = (code, day) => {
+  const c = +code, s = day ? SUN_S : MOON_S;
+  let g;
+  if (c === 0) g = day ? SUN : MOON;
+  else if (c <= 2) g = s + CLOUD();
+  else if (c === 3) g = CLOUD('#8ea4ba', -7, -6) + CLOUD();
+  else if (c === 45 || c === 48) g = CLOUD() + FOG;
+  else if (c >= 51 && c <= 57) g = CLOUD() + DRIZZLE;
+  else if ((c >= 61 && c <= 67) || (c >= 80 && c <= 82)) g = CLOUD() + RAIN;
+  else if ((c >= 71 && c <= 77) || c === 85 || c === 86) g = CLOUD() + SNOW;
+  else if (c >= 95) g = CLOUD('#c3d2e0') + BOLT;
+  else g = CLOUD();
+  return `<svg viewBox="0 0 64 64" aria-hidden="true">${g}</svg>`;
+};
+
+const wRefresh = async () => {
+  if (!cfg.pos || wbusy) return;
+  wbusy = true; werr = ''; wlast = Date.now(); spin('m-refresh', true);
+  if (!wdata || wdata.key !== wkey()) wRender();
+  try {
+    const q = new URLSearchParams({
+      latitude: cfg.pos.lat.toFixed(2), longitude: cfg.pos.lon.toFixed(2),
+      current: 'temperature_2m,apparent_temperature,weather_code,is_day,precipitation,wind_speed_10m,wind_gusts_10m,relative_humidity_2m',
+      hourly: 'temperature_2m,precipitation_probability,weather_code,is_day',
+      daily: 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset',
+      minutely_15: 'precipitation',
+      timezone: 'Europe/Paris', forecast_days: '7'
+    });
+    const j = await get(MET + '?' + q, 15000);
+    if (!j.current || !j.hourly || !j.daily) throw new Error('meteo');
+    wdata = {ts: Date.now(), key: wkey(), j};
+    keep(K.meteo, wdata);
+  } catch (e) {
+    werr = navigator.onLine === false ? 'Pas de connexion' : 'Impossible de charger la météo';
+  }
+  wbusy = false; spin('m-refresh', false); wRender(); hRender();
+};
+
+const wHead = () => {
+  const ok = !!(wdata && wdata.key === wkey());
+  $('m-where').innerHTML = `<b>Météo</b>${cfg.pos ? esc(cfg.pos.label || 'Chez toi') + (ok ? ' · prochaine à ' + hhmm(wdata.ts + WEVERY) : '') : 'Position non définie'}`;
+  $('m-upd-t').textContent = ok ? hhmm(wdata.ts) : '--:--';
+  $('m-upd-l').textContent = ok ? updLabel(wdata.ts) : 'Actualisé à';
+};
+
+const wPage = () => {
+  if (!cfg.pos) return needPos('La météo utilise ta position, la même que pour l’essence.');
+  if (!wdata || wdata.key !== wkey()) return werr ? msg('Météo indisponible', esc(werr) + '. Vérifie la connexion, puis réessaie.', '<button class="btn solid" type="button" data-act="wrefresh">Réessayer</button>') : '<p class="load">Chargement de la météo…</p>';
+  const j = wdata.j, c = j.current, H = j.hourly, D = j.daily, now = Date.now();
+  const banner = werr ? `<p class="banner">${esc(werr)} · prévisions de ${hhmm(wdata.ts)}</p>` : '';
+  // Heures à venir, à partir de l'heure en cours
+  const ht = H.time.map(lt);
+  let i0 = ht.findIndex(t => t + 3600e3 > now); if (i0 < 0) i0 = 0;
+  const hrs = ht.slice(i0, i0 + 24).map((t, k) => ({t, c: H.weather_code[i0 + k], d: H.is_day ? H.is_day[i0 + k] : 1, tp: H.temperature_2m[i0 + k], pp: H.precipitation_probability ? H.precipitation_probability[i0 + k] : null}));
+  // Pluie des 2 prochaines heures, par quart d'heure
+  let slots = [];
+  const M = j.minutely_15;
+  if (M && M.time && M.precipitation) {
+    const mt = M.time.map(lt);
+    let m0 = mt.findIndex(t => t + 900e3 > now);
+    if (m0 >= 0) slots = mt.slice(m0, m0 + 8).map((t, k) => ({t, p: M.precipitation[m0 + k]})).filter(x => typeof x.p === 'number');
+  }
+  const wet = slots.find(x => x.p >= 0.1);
+  // Conseils du jour
+  const tips = [];
+  if (wet) tips.push(wet.t <= now ? 'Il pleut en ce moment : prends un parapluie.' : `Pluie attendue vers ${hhmm(wet.t)} : prends un parapluie.`);
+  else {
+    const pm = Math.max(0, ...hrs.slice(0, 12).map(h => h.pp || 0));
+    if (pm >= 50) tips.push(`Risque de pluie dans les prochaines heures (jusqu’à ${pm}\u00a0%) : garde un parapluie sous la main.`);
+  }
+  const next12 = hrs.slice(0, 12), tmin = Math.min(c.temperature_2m, ...next12.map(h => h.tp));
+  if (FREEZE.includes(+c.weather_code) || next12.some(h => FREEZE.includes(+h.c)) || tmin <= 0) tips.push('Températures négatives : attention au verglas sur la route.');
+  else if (c.apparent_temperature < 5) tips.push('Ça caille : prends une veste chaude.');
+  else if (c.apparent_temperature < 12) tips.push('Pense à prendre une veste.');
+  if (c.wind_gusts_10m >= 60) tips.push(`Vent fort : rafales jusqu’à ${Math.round(c.wind_gusts_10m)}\u00a0km/h.`);
+  if (!tips.length) tips.push('Rien de spécial à prévoir, profite.');
+  const mx = Math.max(0.5, ...slots.map(s => s.p));
+  const rain = slots.length ? `<div class="rain"><h3 class="wsub">${wet ? 'Pluie dans les 2 heures' : 'Pas de pluie dans les 2 prochaines heures'}</h3><div class="bars">${slots.map(s => `<i class="${s.p < 0.05 ? 'z' : ''}" style="height:${Math.max(6, Math.min(100, s.p / mx * 100)).toFixed(0)}%"></i>`).join('')}</div><div class="blab"><span>${hhmm(slots[0].t)}</span><span>${hhmm(slots[slots.length - 1].t + 900e3)}</span></div></div>` : '';
+  const left = `<div class="wl">${banner}<div class="now">${wico(c.weather_code, c.is_day)}<p class="temp num">${deg(c.temperature_2m)}</p></div><p class="desc">${WMO[c.weather_code] || ''} · ressenti ${deg(c.apparent_temperature)}</p><p class="wmeta">Vent ${Math.round(c.wind_speed_10m)}\u00a0km/h, rafales ${Math.round(c.wind_gusts_10m)}\u00a0km/h · humidité ${Math.round(c.relative_humidity_2m)}\u00a0%</p><p class="wmeta">Aujourd’hui ${deg(D.temperature_2m_min[0])} / ${deg(D.temperature_2m_max[0])} · lever ${hhmm(lt(D.sunrise[0]))}, coucher ${hhmm(lt(D.sunset[0]))}</p><div class="tip">${tips.slice(0, 3).map(t => `<p>${esc(t)}</p>`).join('')}</div>${rain}</div>`;
+  const hours = hrs.map((h, k) => `<div class="hr"><small>${k === 0 ? 'Maint.' : new Date(h.t).getHours() + '\u00a0h'}</small>${wico(h.c, h.d)}<b class="num">${deg(h.tp)}</b><em>${h.pp >= 10 ? h.pp + '\u00a0%' : ''}</em></div>`).join('');
+  const lo = Math.min(...D.temperature_2m_min), hi = Math.max(...D.temperature_2m_max), span = Math.max(1, hi - lo);
+  const days = D.time.map((d, k) => {
+    const a = D.temperature_2m_min[k], b = D.temperature_2m_max[k], p = D.precipitation_probability_max ? D.precipitation_probability_max[k] : null;
+    const name = k === 0 ? 'Aujourd’hui' : k === 1 ? 'Demain' : cap(new Date(lt(d)).toLocaleDateString('fr-FR', {weekday: 'short', day: 'numeric'}));
+    return `<li class="day"><span>${name}</span>${wico(D.weather_code[k], 1)}<span class="lo num">${deg(a)}</span><span class="range"><i style="left:${((a - lo) / span * 100).toFixed(1)}%;width:${Math.max(4, (b - a) / span * 100).toFixed(1)}%"></i></span><span class="num">${deg(b)}</span><span class="pp num">${p >= 10 ? p + '\u00a0%' : ''}</span></li>`;
+  }).join('');
+  const right = `<div class="wr"><h3 class="wsub">Prochaines heures</h3><div class="hours">${hours}</div><h3 class="wsub">7 prochains jours</h3><ol class="days">${days}</ol><p class="foot">Prévisions <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>, relevées à ${hhmm(wdata.ts)} et actualisées toutes les 15 minutes.</p></div>`;
+  return left + right;
+};
+const wRender = () => { wHead(); keepScroll($('m-main'), wPage()); };
+
+/* ================= ACCUEIL ================= */
+const hClock = () => {
+  const d = new Date();
+  $('h-time').textContent = hhmm(d);
+  $('h-date').textContent = cap(d.toLocaleDateString('fr-FR', {weekday: 'long', day: 'numeric', month: 'long'}));
+};
+const hRender = () => {
+  hClock();
+  let e = 'Prix autour de chez toi';
+  if (cfg.pos && data && data.key === posKey()) {
+    const parts = cfg.cars.map(c => { const R = compute(c); return R.rows.length ? `${esc(c.name)} ${R.ok ? eur(R.rows[0].total) : f3.format(R.rows[0].pr) + '\u00a0€/L'}` : ''; }).filter(Boolean);
+    if (parts.length) e = parts.join(' · ');
+  }
+  $('h-ess').innerHTML = e;
+  let m = 'Prévisions du jour', ico = wico(2, 1);
+  if (cfg.pos && wdata && wdata.key === wkey()) { const c = wdata.j.current; m = `${deg(c.temperature_2m)} · ${esc(WMO[c.weather_code] || '')}`; ico = wico(c.weather_code, c.is_day); }
+  $('h-met').innerHTML = m;
+  $('h-met-ico').innerHTML = ico;
+};
+
+/* ---------- Navigation entre l'accueil et les applis ---------- */
+const VIEWS = {home: 'v-home', essence: 'v-essence', meteo: 'v-meteo'};
+const show = () => {
+  const h = location.hash.slice(1);
+  view = VIEWS[h] && h !== 'home' ? h : 'home';
+  for (const k in VIEWS) $(VIEWS[k]).hidden = k !== view;
+  if (view === 'essence') { render(); requestAnimationFrame(() => go(cfg.tab, false)); }
+  if (view === 'meteo') wRender();
+  if (view === 'home') hRender();
+};
+const openApp = v => { history.pushState({fromHome: true}, '', '#' + v); show(); };
+const goHome = () => {
+  if (history.state && history.state.fromHome) history.back();
+  else { history.replaceState(null, '', location.pathname + location.search); show(); }
+};
+addEventListener('popstate', show);
+
+/* ---------- Plein écran (bouton double flèche) ---------- */
+const FS_IN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg>';
+const FS_OUT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4l-6 6M14 5v5h5M4 20l6-6M5 14h5v5"/></svg>';
+const fsSync = () => {
+  const on = !!document.fullscreenElement, native = matchMedia('(display-mode: fullscreen)').matches && !on;
+  document.querySelectorAll('.fs').forEach(b => { b.hidden = native || !document.fullscreenEnabled; b.innerHTML = on ? FS_OUT : FS_IN; b.setAttribute('aria-label', on ? 'Quitter le plein écran' : 'Plein écran'); });
+};
+const fsToggle = async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else {
+      await document.documentElement.requestFullscreen({navigationUI: 'hide'});
+      try { await screen.orientation.lock('landscape'); } catch (e) {}
+    }
+  } catch (e) { toast('Le plein écran n’est pas disponible ici.'); }
+};
+document.addEventListener('fullscreenchange', fsSync);
+
+/* ---------- Réglages ---------- */
 const place = async p => {
   try {
     const j = await get(GEO + 'reverse?' + new URLSearchParams({lon: p.lon.toFixed(3), lat: p.lat.toFixed(3), limit: '1'}), 6000);
@@ -490,7 +785,6 @@ const locate = async () => {
     return null;
   }
 };
-
 const find = async q => {
   const my = ++seq;
   try {
@@ -500,7 +794,6 @@ const find = async q => {
     $('addr-res').innerHTML = found.length ? found.map((f, i) => `<li><button type="button" data-i="${i}">${esc((f.properties || {}).label)}</button></li>`).join('') : '<li class="hint">Aucune adresse trouvée.</li>';
   } catch (e) { if (my === seq) $('addr-res').innerHTML = '<li class="hint">Recherche impossible pour l’instant.</li>'; }
 };
-
 const showPos = () => { $('pos-now').innerHTML = draft.pos ? `Position : <b>${esc(draft.pos.label || 'définie')}</b>` : 'Position non définie'; };
 const openSheet = () => {
   draft = {pos: cfg.pos};
@@ -509,7 +802,7 @@ const openSheet = () => {
   $('addr').value = ''; $('addr-res').innerHTML = ''; $('sheet-err').textContent = ''; showPos();
   $('sheet').hidden = false; $('close').focus();
 };
-const closeSheet = () => { $('sheet').hidden = true; $('gear').focus(); };
+const closeSheet = () => { $('sheet').hidden = true; };
 const saveSheet = () => {
   const cars = cfg.cars.map((c, i) => ({name: $(`c${i}-name`).value.trim() || DEF[i].name, fuel: $(`c${i}-fuel`).value, tank: $(`c${i}-tank`).value.trim(), conso: $(`c${i}-conso`).value.trim()}));
   const bad = [];
@@ -520,9 +813,11 @@ const saveSheet = () => {
     if (tb || kb) bad.push(c.name);
   });
   if (bad.length) { $('sheet-err').textContent = 'Vérifie ' + bad.join(' et ') + ' : réservoir entre 5 et 200 L, conso entre 1 et 40 L/100 km.'; return; }
+  const oldW = wkey();
   Object.assign(cfg, {pos: draft.pos, radius: +$('radius').value || 10, roundTrip: $('rt').checked, keepAwake: $('awake').checked, cars});
   keep(K.cfg, cfg);
-  closeSheet(); tabs(); render(); awake(); refresh();
+  closeSheet(); tabs(); render(); wRender(); hRender(); awake(); refresh();
+  if (wkey() !== oldW || !wdata) wRefresh();
 };
 
 const awake = async () => {
@@ -533,40 +828,33 @@ const awake = async () => {
   } catch (e) { wake = null; }
 };
 
-// Onglets qu'on fait défiler en balayant
-const mark = i => {
-  if (cfg.tab !== i) { cfg.tab = i; keep(K.cfg, cfg); }
-  document.querySelectorAll('#tabs [role=tab]').forEach((b, j) => b.setAttribute('aria-selected', j === i));
-};
-const go = (i, smooth = true) => {
-  i = Math.max(0, Math.min(cfg.cars.length - 1, i));
-  P.scrollTo({left: i * P.clientWidth, behavior: smooth ? 'smooth' : 'auto'});
-  mark(i);
-};
-
-// Événements
+/* ---------- Événements ---------- */
 const fuelOpts = Object.keys(FUELS).map(k => `<option value="${k}">${FUELS[k][0]}</option>`).join('');
 cfg.cars.forEach((c, i) => { $(`c${i}-fuel`).innerHTML = fuelOpts; });
 let st, at;
-P.addEventListener('scroll', () => { clearTimeout(st); st = setTimeout(() => mark(Math.round(P.scrollLeft / P.clientWidth)), 80); }, {passive: true});
+P.addEventListener('scroll', () => { clearTimeout(st); st = setTimeout(() => { if (P.clientWidth) mark(Math.round(P.scrollLeft / P.clientWidth)); }, 80); }, {passive: true});
 $('tabs').addEventListener('click', e => { const b = e.target.closest('[role=tab]'); if (b) go(+b.id.slice(1)); });
-addEventListener('resize', () => P.scrollTo({left: cfg.tab * P.clientWidth}));
+addEventListener('resize', () => { if (view === 'essence') P.scrollTo({left: cfg.tab * P.clientWidth}); });
 addEventListener('keydown', e => {
   if (!$('sheet').hidden) { if (e.key === 'Escape') closeSheet(); return; }
-  if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  if (view !== 'essence' || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
   if (e.key === 'ArrowRight') go(cfg.tab + 1);
   if (e.key === 'ArrowLeft') go(cfg.tab - 1);
 });
 document.addEventListener('click', async e => {
+  const o = e.target.closest('[data-open]');
+  if (o) { e.preventDefault(); openApp(o.dataset.open); return; }
+  if (e.target.closest('.fs')) { fsToggle(); return; }
   const a = e.target.closest('[data-act]');
   if (!a) return;
   const act = a.dataset.act;
+  if (act === 'home') goHome();
   if (act === 'settings') openSheet();
   if (act === 'refresh') refresh();
-  if (act === 'locate') { const p = await locate(); if (p) { cfg.pos = p; keep(K.cfg, cfg); render(); refresh(); } }
+  if (act === 'wrefresh') wRefresh();
+  if (act === 'locate') { const p = await locate(); if (p) { cfg.pos = p; keep(K.cfg, cfg); render(); wRender(); hRender(); refresh(); wRefresh(); } }
 });
 $('refresh').addEventListener('click', () => cfg.pos ? refresh() : openSheet());
-$('gear').addEventListener('click', openSheet);
 $('close').addEventListener('click', closeSheet);
 $('cancel').addEventListener('click', closeSheet);
 $('save').addEventListener('click', saveSheet);
@@ -587,22 +875,27 @@ $('addr-res').addEventListener('click', e => {
 });
 document.addEventListener('visibilitychange', () => {
   awake();
-  if (document.visibilityState === 'visible' && cfg.pos && (!data || Date.now() - data.ts >= REFRESH)) refresh();
+  if (document.visibilityState !== 'visible' || !cfg.pos) return;
+  if (!data || Date.now() - data.ts >= REFRESH) refresh();
+  if (!wdata || Date.now() - wdata.ts >= WEVERY) wRefresh();
 });
-addEventListener('online', () => refresh());
+addEventListener('online', () => { refresh(); wRefresh(); });
 
-// Actualisation automatique toutes les 10 minutes (et une nouvelle tentative par minute si le réseau a lâché)
+// Horloge de l'accueil, et actualisation automatique : essence toutes les 10 min, météo toutes les 15 min
+setInterval(() => { if (view === 'home' && document.visibilityState === 'visible') hClock(); }, 5000);
 setInterval(() => {
   if (document.visibilityState !== 'visible') return;
   const now = Date.now();
-  if (cfg.pos && (!data || now - data.ts >= REFRESH) && now - lastTry >= 60e3) refresh(); else if (!busy) render();
+  if (cfg.pos && (!data || now - data.ts >= REFRESH) && now - lastTry >= 60e3) refresh(); else if (!busy && view === 'essence') render();
+  if (cfg.pos && (!wdata || now - wdata.ts >= WEVERY) && now - wlast >= 60e3) wRefresh(); else if (!wbusy && view === 'meteo') wRender();
+  if (view === 'home') hRender();
 }, 30e3);
 
-// Démarrage
-tabs(); render(); awake();
-requestAnimationFrame(() => go(cfg.tab, false));
+/* ---------- Démarrage ---------- */
+tabs(); fsSync(); awake(); show();
 if (cfg.pos && (!data || data.key !== posKey() || Date.now() - data.ts >= REFRESH)) refresh();
 else if (cfg.pos && data && (!osm || osm.key !== areaKey() || Date.now() - osm.ts > 7 * DAY)) fetchNames();
+if (cfg.pos && (!wdata || wdata.key !== wkey() || Date.now() - wdata.ts >= WEVERY)) wRefresh();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 </script>

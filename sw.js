@@ -1,6 +1,6 @@
 // Garde une copie de l'appli pour qu'elle s'ouvre même sans réseau.
 // Toujours le réseau d'abord : une nouvelle version mise en ligne est prise tout de suite.
-const CACHE = 'carburant-v1';
+const CACHE = 'monp20-v2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
